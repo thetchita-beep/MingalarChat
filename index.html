@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mingalar Chat — 1-on-1 Real-time Messaging</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Banner (Replaces browser alerts) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- =====================================================================
+         1. AUTHENTICATION SCREEN (LOGIN & SIGN UP)
+    ====================================================================== -->
+    <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Ambient Background Glows -->
+        <div class="fixed -top-24 -left-24 w-96 h-96 bg-indigo-600/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="fixed -bottom-24 -right-24 w-96 h-96 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-2xl border border-slate-800/80 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10">
+            <!-- App Logo & Title -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-lg shadow-indigo-600/30 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Mingalar Chat</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">သူငယ်ချင်းများနှင့် တိုက်ရိုက် 1-on-1 စကားပြောပါ</p>
+            </div>
+
+            <!-- Firebase Config Warning Banner (Shown if user hasn't pasted their Firebase Config yet) -->
+            <div id="config-warning" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+                <p class="font-semibold text-amber-300 mb-1">⚠️ Firebase Setup လိုအပ်ပါသည်</p>
+                <p>GitHub Pages တွင် အသုံးပြုရန် <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">firebaseConfig</code> နေရာ၌ သင်၏ Firebase Project Config ကို ထည့်သွင်းပေးပါ။</p>
+            </div>
+
+            <!-- Google Sign-In Button -->
+            <button id="google-signin-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 font-semibold text-sm flex items-center justify-center gap-3 shadow-md transition-all duration-150">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Google အကောင့်ဖြင့် ဝင်ရောက်မည်</span>
+            </button>
+
+            <!-- Divider -->
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-slate-800"></div>
+                </div>
+                <div class="relative flex justify-center text-xs">
+                    <span class="px-3 bg-slate-900 text-slate-500">သို့မဟုတ် Email ဖြင့် အကောင့်ဖွင့်/ဝင်ပါ</span>
+                </div>
+            </div>
+
+            <!-- Auth Mode Switcher Tabs (Login / Sign Up) -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950/80 border border-slate-800/80 mb-5">
+                <button id="tab-login" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all">
+                    Log In (ဝင်ရန်)
+                </button>
+                <button id="tab-signup" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all">
+                    Sign Up (အကောင့်ဖောက်ရန်)
+                </button>
+            </div>
+
+            <!-- Email & Password Form -->
+            <form id="auth-form" class="space-y-3.5">
+                <!-- Display Name (Only visible on Sign Up) -->
+                <div id="name-field-wrapper" class="hidden">
+                    <label for="auth-name" class="block text-xs font-medium text-slate-300 mb-1.5">အမည် (Display Name)</label>
+                    <input id="auth-name" type="text" placeholder="ဥပမာ - Aung Aung" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
+                </div>
+
+                <div>
+                    <label for="auth-email" class="block text-xs font-medium text-slate-300 mb-1.5">အီးမေးလ် (Email Address)</label>
+                    <input id="auth-email" type="email" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
+                </div>
+
+                <div>
+                    <label for="auth-password" class="block text-xs font-medium text-slate-300 mb-1.5">စကားဝှက် (Password)</label>
+                    <input id="auth-password" type="password" required minlength="6" placeholder="အနည်းဆုံး ၆ လုံးထည့်ပါ" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
+                </div>
+
+                <button id="auth-submit-btn" type="submit" class="w-full py-3 px-4 mt-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all duration-150">
+                    Log In ဝင်မည်
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. HOME PAGE / 1-ON-1 REAL-TIME CHAT DASHBOARD
+    ====================================================================== -->
+    <section id="chat-dashboard" class="hidden h-screen max-w-7xl mx-auto p-0 sm:p-4 flex items-center justify-center">
+        <div class="w-full h-full sm:h-[90vh] bg-slate-900/85 backdrop-blur-2xl border-0 sm:border border-slate-800/80 sm:rounded-3xl shadow-2xl overflow-hidden flex">
+
+            <!-- LEFT SIDEBAR: Current Profile + Searchable Contacts List -->
+            <aside id="contacts-sidebar" class="w-full md:w-80 lg:w-96 bg-slate-950/60 border-r border-slate-800/80 flex flex-col shrink-0">
+                <!-- Logged-in User Profile Header -->
+                <div class="p-4 border-b border-slate-800/80 flex items-center justify-between gap-3 bg-slate-900/60">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="relative shrink-0">
+                            <img id="current-user-avatar" src="https://placehold.co/80x80/4f46e5/ffffff?text=U" alt="My Avatar" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-indigo-500/40">
+                            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" title="Online"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 id="current-user-name" class="text-sm font-semibold text-white truncate">Loading...</h2>
+                            <p id="current-user-email" class="text-[11px] text-slate-400 truncate">user@example.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Sign Out Button -->
+                    <button id="logout-btn" type="button" title="Log Out (ထွက်ရန်)" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-all active:scale-95 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Search Contacts Input -->
+                <div class="p-3.5 border-b border-slate-800/60">
+                    <div class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input id="search-users-input" type="text" placeholder="အမည် သို့မဟုတ် Email ဖြင့် ရှာပါ..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition-all">
+                    </div>
+                </div>
+
+                <!-- Users / Contacts Directory Header -->
+                <div class="px-4 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <span>အသုံးပြုသူများ (Contacts)</span>
+                    <span id="users-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+                </div>
+
+                <!-- Scrollable User List -->
+                <div id="users-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+                    <!-- Contacts dynamically injected here -->
+                </div>
+            </aside>
+
+            <!-- RIGHT MAIN AREA: 1-on-1 Private Chat Window -->
+            <main id="chat-main-area" class="hidden md:flex flex-1 flex-col bg-slate-900/40 relative">
+                
+                <!-- Empty State (Before selecting a contact) -->
+                <div id="no-chat-selected" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-20 h-20 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white">စကားပြောရန် လူတစ်ဦးကို ရွေးချယ်ပါ</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-sm mt-1.5 leading-relaxed">
+                        ဘယ်ဘက်စာရင်းထဲမှ သူငယ်ချင်းတစ်ဦးဦးကို နှိပ်ပြီး တစ်ဦးချင်း (1-on-1) သီးသန့် စကားစတင်ပြောဆိုနိုင်ပါပြီ။
+                    </p>
+                </div>
+
+                <!-- Active 1-on-1 Conversation View -->
+                <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+                    <!-- Chat Partner Header -->
+                    <header class="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <!-- Mobile Back Button -->
+                            <button id="mobile-back-btn" type="button" aria-label="Back to contacts" class="md:hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                            </button>
+
+                            <div class="relative shrink-0">
+                                <img id="partner-avatar" src="https://placehold.co/80x80/6366f1/ffffff?text=P" alt="Partner Avatar" onerror="this.src='https://placehold.co/80x80/6366f1/ffffff?text=P'" class="w-10 h-10 rounded-2xl object-cover border border-slate-700">
+                                <span id="partner-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 id="partner-name" class="text-sm sm:text-base font-semibold text-white truncate">Partner Name</h3>
+                                <p id="partner-status-text" class="text-[11px] text-emerald-400 truncate">Online</p>
+                            </div>
+                        </div>
+
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-medium text-indigo-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                            1-on-1 Private Chat
+                        </span>
+                    </header>
+
+                    <!-- Messages Feed -->
+                    <div id="messages-feed" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
+                        <!-- Real-time chat bubbles dynamically injected here -->
+                    </div>
+
+                    <!-- Message Input Bar -->
+                    <form id="message-form" class="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-900/80 flex items-center gap-2.5">
+                        <input id="message-input" type="text" autocomplete="off" placeholder="မက်ဆေ့ချ် ရိုက်ထည့်ပါ..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
+                        <button type="submit" aria-label="Send Message" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all shrink-0">
+                            <span class="hidden sm:inline">ပို့မည်</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         FIREBASE SDK (AUTH + CLOUD FIRESTORE) & REAL-TIME CHAT LOGIC
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            addDoc,
+            collection,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * ===================================================================
+         * STEP 1: PASTE YOUR FIREBASE PROJECT CONFIG HERE FOR GITHUB PAGES
+         * (Firebase Console -> Project Settings -> Your Apps -> Web App Config)
+         * ===================================================================
+         */
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDfojAstWQ04XYDN6xV-CcrYBaKlE4waUE",
+            authDomain: "mingalarachat-645b7.firebaseapp.com",
+            projectId: "mingalarachat-645b7",
+            storageBucket: "mingalarachat-645b7.firebasestorage.app",
+            messagingSenderId: "948228742024",
+            appId: "1:948228742024:web:de9fc1a255f0d63354b83d",
+            measurementId: "G-1S0P5PRRKW"
+        };
+
+        // Supports injected environment config OR your pasted GitHub Pages config
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : DEFAULT_FIREBASE_CONFIG;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mingalar-chat-app';
+
+        // Check if placeholder config is still present
+        const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+        if (!isConfigured) {
+            document.getElementById('config-warning').classList.remove('hidden');
+        }
+
+        // Initialize Firebase Services
+        let app, auth, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (error) {
+            console.error("Firebase Initialization Error:", error);
+        }
+
+        // Application State
+        let currentUser = null;
+        let allUsers = [];
+        let selectedPartner = null;
+        let unsubscribeUsers = null;
+        let unsubscribeMessages = null;
+        let isSignUpMode = false;
+
+        // DOM Elements
+        const authScreen = document.getElementById('auth-screen');
+        const chatDashboard = document.getElementById('chat-dashboard');
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const nameFieldWrapper = document.getElementById('name-field-wrapper');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const authForm = document.getElementById('auth-form');
+        const googleSignInBtn = document.getElementById('google-signin-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const usersListEl = document.getElementById('users-list');
+        const usersCountBadge = document.getElementById('users-count-badge');
+        const searchUsersInput = document.getElementById('search-users-input');
+
+        const contactsSidebar = document.getElementById('contacts-sidebar');
+        const chatMainArea = document.getElementById('chat-main-area');
+        const noChatSelected = document.getElementById('no-chat-selected');
+        const activeChatContainer = document.getElementById('active-chat-container');
+        const mobileBackBtn = document.getElementById('mobile-back-btn');
+
+        const messagesFeed = document.getElementById('messages-feed');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+
+        // Custom Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+                info: 'bg-slate-900/95 border-indigo-500/40 text-slate-200'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs sm:text-sm transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Generate Avatar URL fallback from user name
+        function getAvatarUrl(user) {
+            if (user.photoURL) return user.photoURL;
+            const initial = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+            return `https://placehold.co/80x80/4f46e5/ffffff?text=${encodeURIComponent(initial)}`;
+        }
+
+        // Deterministic 1-on-1 Room ID for two users (sorted UIDs)
+        function getChatRoomId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+
+        // Toggle Login vs Sign Up Form
+        tabLogin.addEventListener('click', () => {
+            isSignUpMode = false;
+            tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
+            tabSignup.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all";
+            nameFieldWrapper.classList.add('hidden');
+            authSubmitBtn.textContent = "Log In ဝင်မည်";
+        });
+
+        tabSignup.addEventListener('click', () => {
+            isSignUpMode = true;
+            tabSignup.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
+            tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all";
+            nameFieldWrapper.classList.remove('hidden');
+            authSubmitBtn.textContent = "အကောင့်အသစ် ဖွင့်မည် (Sign Up)";
+        });
+
+        // Google Account Sign-In Handler
+        googleSignInBtn.addEventListener('click', async () => {
+            if (!isConfigured) {
+                showToast("Firebase Config အရင်ထည့်သွင်းပေးပါ။", "error");
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                showToast("Google အကောင့်ဖြင့် အောင်မြင်စွာ ဝင်ရောက်ပြီးပါပြီ!", "success");
+            } catch (error) {
+                console.error("Google Sign-In Error:", error);
+                showToast(`Google Login မအောင်မြင်ပါ: ${error.message}`, "error");
+            }
+        });
+
+        // Email / Password Login & Registration Handler
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isConfigured) {
+                showToast("Firebase Config အရင်ထည့်သွင်းပေးပါ။", "error");
+                return;
+            }
+
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const displayName = document.getElementById('auth-name').value.trim();
+
+            authSubmitBtn.disabled = true;
+            authSubmitBtn.classList.add('opacity-60');
+
+            try {
+                if (isSignUpMode) {
+                    const finalName = displayName || email.split('@')[0];
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(cred.user, { displayName: finalName });
+                    await syncUserProfileToFirestore(cred.user, finalName);
+                    showToast("အကောင့်အသစ် ဖွင့်လှစ်ပြီးပါပြီ!", "success");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("ပြန်လည်ကြိုဆိုပါတယ်!", "success");
+                }
+            } catch (error) {
+                console.error("Auth Error:", error);
+                showToast(`အမှားအယွင်းရှိပါသည်: ${error.message}`, "error");
+            } finally {
+                authSubmitBtn.disabled = false;
+                authSubmitBtn.classList.remove('opacity-60');
+            }
+        });
+
+        // Save or update user profile in Firestore public directory
+        async function syncUserProfileToFirestore(user, customName = null) {
+            if (!user) return;
+            const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+            await setDoc(userDocRef, {
+                uid: user.uid,
+                displayName: customName || user.displayName || user.email?.split('@')[0] || 'User',
+                email: user.email || '',
+                photoURL: user.photoURL || '',
+                online: true,
+                lastSeen: serverTimestamp()
+            }, { merge: true });
+        }
+
+        // Sign Out Handler
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                if (currentUser) {
+                    const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
+                    await setDoc(userDocRef, { online: false, lastSeen: serverTimestamp() }, { merge: true });
+                }
+                if (unsubscribeUsers) unsubscribeUsers();
+                if (unsubscribeMessages) unsubscribeMessages();
+                await signOut(auth);
+                selectedPartner = null;
+                showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ။", "info");
+            } catch (error) {
+                console.error("Logout Error:", error);
+                showToast("Logout ပြုလုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။", "error");
+            }
+        });
+
+        // Monitor Authentication State
+        if (auth) {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    await syncUserProfileToFirestore(user);
+
+                    // Update UI Header with logged-in user details
+                    document.getElementById('current-user-name').textContent = user.displayName || user.email?.split('@')[0] || 'User';
+                    document.getElementById('current-user-email').textContent = user.email || '';
+                    document.getElementById('current-user-avatar').src = getAvatarUrl(user);
+
+                    // Switch screens
+                    authScreen.classList.add('hidden');
+                    chatDashboard.classList.remove('hidden');
+
+                    // Listen for real-time user directory
+                    subscribeToUsersDirectory();
+                } else {
+                    currentUser = null;
+                    chatDashboard.classList.add('hidden');
+                    authScreen.classList.remove('hidden');
+                }
+            });
+        }
+
+        // Subscribe to Firestore Users Collection (No complex queries per Rule 2)
+        function subscribeToUsersDirectory() {
+            if (!currentUser) return;
+            const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+
+            unsubscribeUsers = onSnapshot(usersCol, (snapshot) => {
+                const users = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data.uid !== currentUser.uid) {
+                        users.push(data);
+                    }
+                });
+                // Sort alphabetically in JS memory
+                users.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
+                allUsers = users;
+                renderUsersList();
+
+                // Update selected partner status if open
+                if (selectedPartner) {
+                    const updatedPartner = allUsers.find(u => u.uid === selectedPartner.uid);
+                    if (updatedPartner) {
+                        updatePartnerHeader(updatedPartner);
+                    }
+                }
+            }, (error) => {
+                console.error("Users listener error:", error);
+                showToast("Contacts စာရင်း ရယူရာတွင် အမှားဖြစ်နေပါသည်။", "error");
+            });
+        }
+
+        // Render Searchable Users List
+        function renderUsersList() {
+            const queryText = searchUsersInput.value.trim().toLowerCase();
+            const filtered = allUsers.filter(u =>
+                (u.displayName || '').toLowerCase().includes(queryText) ||
+                (u.email || '').toLowerCase().includes(queryText)
+            );
+
+            usersCountBadge.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                usersListEl.innerHTML = `
+                    <div class="text-center py-10 px-4 text-slate-500 text-xs">
+                        <p class="font-medium text-slate-400">အခြား အသုံးပြုသူ မတွေ့သေးပါ</p>
+                        <p class="mt-1">သူငယ်ချင်းတစ်ဦးကို အကောင့်ဖွင့်ခိုင်းပြီး စတင်စကားပြောပါ။</p>
+                    </div>
+                `;
+                return;
+            }
+
+            usersListEl.innerHTML = '';
+            filtered.forEach((user) => {
+                const isSelected = selectedPartner && selectedPartner.uid === user.uid;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full p-3 rounded-2xl flex items-center gap-3 text-left transition-all ${
+                    isSelected
+                        ? 'bg-indigo-600/20 border border-indigo-500/40'
+                        : 'hover:bg-slate-900/90 border border-transparent'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="relative shrink-0">
+                        <img src="${getAvatarUrl(user)}" alt="${escapeHtml(user.displayName)}" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-slate-700/80">
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${user.online ? 'bg-emerald-500' : 'bg-slate-500'} border-2 border-slate-950"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(user.displayName || 'User')}</p>
+                            <span class="text-[10px] ${user.online ? 'text-emerald-400' : 'text-slate-500'}">${user.online ? 'Online' : 'Offline'}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(user.email || '')}</p>
+                    </div>
+                `;
+
+                btn.addEventListener('click', () => openChatWithUser(user));
+                usersListEl.appendChild(btn);
+            });
+        }
+
+        searchUsersInput.addEventListener('input', renderUsersList);
+
+        // Update Active Chat Partner Header
+        function updatePartnerHeader(partner) {
+            document.getElementById('partner-name').textContent = partner.displayName || 'User';
+            document.getElementById('partner-avatar').src = getAvatarUrl(partner);
+            const dot = document.getElementById('partner-status-dot');
+            const text = document.getElementById('partner-status-text');
+            if (partner.online) {
+                dot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900";
+                text.className = "text-[11px] text-emerald-400 truncate";
+                text.textContent = "Online";
+            } else {
+                dot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-900";
+                text.className = "text-[11px] text-slate-400 truncate";
+                text.textContent = "Offline";
+            }
+        }
+
+        // Open 1-on-1 Conversation with Selected Contact
+        function openChatWithUser(partner) {
+            selectedPartner = partner;
+            renderUsersList();
+            updatePartnerHeader(partner);
+
+            // Responsive mobile navigation
+            contactsSidebar.classList.add('hidden', 'md:flex');
+            chatMainArea.classList.remove('hidden');
+            chatMainArea.classList.add('flex');
+
+            noChatSelected.classList.add('hidden');
+            activeChatContainer.classList.remove('hidden');
+
+            // Unsubscribe from previous room listener
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+            }
+
+            const roomId = getChatRoomId(currentUser.uid, partner.uid);
+            const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
+
+            unsubscribeMessages = onSnapshot(messagesCol, (snapshot) => {
+                const msgs = [];
+                snapshot.forEach((docSnap) => {
+                    msgs.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Sort chronologically by clientTime / createdAt in memory
+                msgs.sort((a, b) => {
+                    const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTime || 0);
+                    const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTime || 0);
+                    return timeA - timeB;
+                });
+
+                renderMessages(msgs);
+            }, (error) => {
+                console.error("Messages listener error:", error);
+                showToast("မက်ဆေ့ချ်များ ရယူရာတွင် အမှားဖြစ်နေပါသည်။", "error");
+            });
+
+            messageInput.focus();
+        }
+
+        // Mobile Back to Contacts List
+        mobileBackBtn.addEventListener('click', () => {
+            contactsSidebar.classList.remove('hidden');
+            chatMainArea.classList.add('hidden');
+            chatMainArea.classList.remove('flex');
+        });
+
+        // Render Chat Bubbles
+        function renderMessages(messages) {
+            if (messages.length === 0) {
+                messagesFeed.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 text-xs py-10">
+                        <p class="text-slate-400 font-medium">စကားစတင်ပြောဆိုရန် မက်ဆေ့ချ် ပို့လိုက်ပါ 👋</p>
+                    </div>
+                `;
+                return;
+            }
+
+            messagesFeed.innerHTML = messages.map((msg) => {
+                const isMine = msg.senderId === currentUser.uid;
+                const dateObj = msg.createdAt?.toDate ? msg.createdAt.toDate() : new Date(msg.clientTime || Date.now());
+                const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                    <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[80%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm ${
+                            isMine
+                                ? 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white rounded-br-sm'
+                                : 'bg-slate-800/90 border border-slate-700/60 text-slate-100 rounded-bl-sm'
+                        }">
+                            ${escapeHtml(msg.text)}
+                        </div>
+                        <span class="text-[10px] text-slate-500 mt-1 px-1">${timeStr}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Auto-scroll to latest message
+            messagesFeed.scrollTop = messagesFeed.scrollHeight;
+        }
+
+        // Send 1-on-1 Message
+        messageForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !selectedPartner) return;
+
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            messageInput.value = '';
+            const roomId = getChatRoomId(currentUser.uid, selectedPartner.uid);
+            const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
+
+            try {
+                await addDoc(messagesCol, {
+                    text,
+                    senderId: currentUser.uid,
+                    senderName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+                    receiverId: selectedPartner.uid,
+                    clientTime: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Send message error:", error);
+                showToast("မက်ဆေ့ချ် ပို့မရပါ၊ ထပ်မံကြိုးစားပါ။", "error");
+            }
+        });
+
+        // XSS Protection Helper
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
