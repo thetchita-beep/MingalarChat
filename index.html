@@ -125,86 +125,149 @@
     </section>
 
     <!-- =====================================================================
-         2. HOME PAGE / 1-ON-1 REAL-TIME CHAT DASHBOARD
+         2. VIBER-STYLE HOME PAGE & CHAT NAVIGATION
     ====================================================================== -->
-    <section id="chat-dashboard" class="hidden h-screen max-w-7xl mx-auto p-0 sm:p-4 flex items-center justify-center">
-        <div class="w-full h-full sm:h-[90vh] bg-slate-900/85 backdrop-blur-2xl border-0 sm:border border-slate-800/80 sm:rounded-3xl shadow-2xl overflow-hidden flex">
+    <section id="chat-dashboard" class="hidden h-screen max-w-6xl mx-auto p-0 sm:p-4 flex items-center justify-center">
+        <div class="w-full h-full sm:h-[90vh] bg-slate-900/90 backdrop-blur-2xl border-0 sm:border border-slate-800/80 sm:rounded-3xl shadow-2xl overflow-hidden flex">
 
-            <!-- LEFT SIDEBAR: Current Profile + Searchable Contacts List -->
-            <aside id="contacts-sidebar" class="w-full md:w-80 lg:w-96 bg-slate-950/60 border-r border-slate-800/80 flex flex-col shrink-0">
-                <!-- Logged-in User Profile Header -->
-                <div class="p-4 border-b border-slate-800/80 flex items-center justify-between gap-3 bg-slate-900/60">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="relative shrink-0">
-                            <img id="current-user-avatar" src="https://placehold.co/80x80/4f46e5/ffffff?text=U" alt="My Avatar" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-indigo-500/40">
-                            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" title="Online"></span>
+            <!-- LEFT / MAIN HOME PAGE (Viber-Style Tabs: Chats, Contacts, Profile) -->
+            <aside id="contacts-sidebar" class="w-full md:w-96 bg-slate-950/70 border-r border-slate-800/80 flex flex-col shrink-0 h-full">
+                
+                <!-- Top App Bar (Viber-inspired Violet Header) -->
+                <header class="px-4 py-3.5 bg-gradient-to-r from-violet-700 to-indigo-700 flex items-center justify-between gap-3 shrink-0 shadow-md">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
                         </div>
-                        <div class="min-w-0">
-                            <h2 id="current-user-name" class="text-sm font-semibold text-white truncate">Loading...</h2>
-                            <p id="current-user-email" class="text-[11px] text-slate-400 truncate">user@example.com</p>
-                        </div>
+                        <h1 id="home-header-title" class="text-base font-bold tracking-tight text-white">Chats</h1>
                     </div>
 
-                    <!-- Sign Out Button -->
-                    <button id="logout-btn" type="button" title="Log Out (ထွက်ရန်)" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-all active:scale-95 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                        </svg>
-                    </button>
-                </div>
+                    <div class="flex items-center gap-2">
+                        <span id="online-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-medium text-emerald-200 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Online
+                        </span>
+                    </div>
+                </header>
 
-                <!-- Search Contacts Input -->
-                <div class="p-3.5 border-b border-slate-800/60">
+                <!-- Search Bar (Shown on Chats & Contacts tabs) -->
+                <div id="home-search-wrapper" class="p-3 border-b border-slate-800/70 bg-slate-900/40 shrink-0">
                     <div class="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                         </svg>
-                        <input id="search-users-input" type="text" placeholder="အမည် သို့မဟုတ် Email ဖြင့် ရှာပါ..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 focus:border-indigo-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition-all">
+                        <input id="search-users-input" type="text" placeholder="အမည် သို့မဟုတ် Email ဖြင့် ရှာဖွေပါ..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 focus:border-violet-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 transition-all">
                     </div>
                 </div>
 
-                <!-- Users / Contacts Directory Header -->
-                <div class="px-4 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span>အသုံးပြုသူများ (Contacts)</span>
-                    <span id="users-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+                <!-- TAB 1: CHATS LIST (Recent conversations & quick start) -->
+                <div id="tab-view-chats" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+                    <div class="px-2 pt-1 pb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span>စကားပြောထားသူများ (Recent Chats)</span>
+                        <span id="chats-count-badge" class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-mono">0</span>
+                    </div>
+                    <div id="chats-list" class="space-y-1">
+                        <!-- Recent chats injected here -->
+                    </div>
                 </div>
 
-                <!-- Scrollable User List -->
-                <div id="users-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
-                    <!-- Contacts dynamically injected here -->
+                <!-- TAB 2: CONTACTS DIRECTORY (All registered users) -->
+                <div id="tab-view-contacts" class="hidden flex-1 overflow-y-auto p-2.5 space-y-1">
+                    <div class="px-2 pt-1 pb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span>အသုံးပြုသူအားလုံး (All Contacts)</span>
+                        <span id="users-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+                    </div>
+                    <div id="users-list" class="space-y-1">
+                        <!-- All users injected here -->
+                    </div>
                 </div>
-            </aside>
 
-            <!-- RIGHT MAIN AREA: 1-on-1 Private Chat Window -->
-            <main id="chat-main-area" class="hidden md:flex flex-1 flex-col bg-slate-900/40 relative">
-                
-                <!-- Empty State (Before selecting a contact) -->
-                <div id="no-chat-selected" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-20 h-20 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <!-- TAB 3: PROFILE & SETTINGS (Viber Me Tab) -->
+                <div id="tab-view-profile" class="hidden flex-1 overflow-y-auto p-5">
+                    <div class="flex flex-col items-center text-center bg-slate-900/70 border border-slate-800/80 rounded-3xl p-6">
+                        <div class="relative mb-3">
+                            <img id="current-user-avatar" src="https://placehold.co/96x96/6d28d9/ffffff?text=U" alt="My Avatar" onerror="this.src='https://placehold.co/96x96/6d28d9/ffffff?text=U'" class="w-20 h-20 rounded-3xl object-cover border-2 border-violet-500/60 shadow-lg">
+                            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+                        </div>
+                        <h2 id="current-user-name" class="text-base font-bold text-white">Loading...</h2>
+                        <p id="current-user-email" class="text-xs text-slate-400 mt-0.5">user@example.com</p>
+                        <span class="mt-3 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-[11px] font-medium text-violet-300">
+                            Mingalar Chat Member
+                        </span>
+                    </div>
+
+                    <div class="mt-5 space-y-2.5">
+                        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Account Status</span>
+                            <span class="text-emerald-400 font-semibold">Active & Synced</span>
+                        </div>
+
+                        <button id="logout-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            <span>Log Out (အကောင့်မှ ထွက်မည်)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIBER-STYLE BOTTOM NAVIGATION BAR -->
+                <nav aria-label="Home Navigation" class="grid grid-cols-3 border-t border-slate-800/90 bg-slate-950/95 px-2 py-1.5 shrink-0">
+                    <button id="nav-chats-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-violet-400 bg-violet-500/10 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        <span class="text-[11px] font-semibold">Chats</span>
+                    </button>
+
+                    <button id="nav-contacts-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                         </svg>
+                        <span class="text-[11px] font-medium">Contacts</span>
+                    </button>
+
+                    <button id="nav-profile-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span class="text-[11px] font-medium">More</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- RIGHT MAIN AREA: 1-on-1 Private Chat Conversation Page -->
+            <main id="chat-main-area" class="hidden md:flex flex-1 flex-col bg-slate-900/40 relative">
+                
+                <!-- Empty State (Desktop view before clicking a chat) -->
+                <div id="no-chat-selected" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-20 h-20 rounded-3xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
                     </div>
-                    <h3 class="text-lg font-semibold text-white">စကားပြောရန် လူတစ်ဦးကို ရွေးချယ်ပါ</h3>
+                    <h3 class="text-lg font-semibold text-white">Viber-style 1-on-1 Chat</h3>
                     <p class="text-xs sm:text-sm text-slate-400 max-w-sm mt-1.5 leading-relaxed">
-                        ဘယ်ဘက်စာရင်းထဲမှ သူငယ်ချင်းတစ်ဦးဦးကို နှိပ်ပြီး တစ်ဦးချင်း (1-on-1) သီးသန့် စကားစတင်ပြောဆိုနိုင်ပါပြီ။
+                        ဘယ်ဘက် <span class="text-violet-300 font-medium">Chats</span> သို့မဟုတ် <span class="text-violet-300 font-medium">Contacts</span> ထဲမှ တစ်ဦးဦးကို နှိပ်ပြီး တိုက်ရိုက်စကားပြောပါ။
                     </p>
                 </div>
 
                 <!-- Active 1-on-1 Conversation View -->
                 <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full overflow-hidden">
                     <!-- Chat Partner Header -->
-                    <header class="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md flex items-center justify-between gap-3">
+                    <header class="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <!-- Mobile Back Button -->
-                            <button id="mobile-back-btn" type="button" aria-label="Back to contacts" class="md:hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Mobile Back to Home Page Button -->
+                            <button id="mobile-back-btn" type="button" aria-label="Back to Home" class="md:hidden p-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="15 18 9 12 15 6"/>
                                 </svg>
                             </button>
 
                             <div class="relative shrink-0">
-                                <img id="partner-avatar" src="https://placehold.co/80x80/6366f1/ffffff?text=P" alt="Partner Avatar" onerror="this.src='https://placehold.co/80x80/6366f1/ffffff?text=P'" class="w-10 h-10 rounded-2xl object-cover border border-slate-700">
+                                <img id="partner-avatar" src="https://placehold.co/80x80/6d28d9/ffffff?text=P" alt="Partner Avatar" onerror="this.src='https://placehold.co/80x80/6d28d9/ffffff?text=P'" class="w-10 h-10 rounded-2xl object-cover border border-slate-700">
                                 <span id="partner-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
                             </div>
 
@@ -214,9 +277,9 @@
                             </div>
                         </div>
 
-                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-medium text-indigo-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
-                            1-on-1 Private Chat
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[11px] font-medium text-violet-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse"></span>
+                            Private Chat
                         </span>
                     </header>
 
@@ -226,9 +289,9 @@
                     </div>
 
                     <!-- Message Input Bar -->
-                    <form id="message-form" class="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-900/80 flex items-center gap-2.5">
-                        <input id="message-input" type="text" autocomplete="off" placeholder="မက်ဆေ့ချ် ရိုက်ထည့်ပါ..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
-                        <button type="submit" aria-label="Send Message" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all shrink-0">
+                    <form id="message-form" class="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-900/90 flex items-center gap-2.5">
+                        <input id="message-input" type="text" autocomplete="off" placeholder="မက်ဆေ့ချ် ရိုက်ထည့်ပါ..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none text-sm text-white placeholder-slate-500 transition-all">
+                        <button type="submit" aria-label="Send Message" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 flex items-center gap-2 transition-all shrink-0">
                             <span class="hidden sm:inline">ပို့မည်</span>
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -307,10 +370,13 @@
         // Application State
         let currentUser = null;
         let allUsers = [];
+        let recentChatsMap = {};
         let selectedPartner = null;
         let unsubscribeUsers = null;
+        let unsubscribeRecentChats = null;
         let unsubscribeMessages = null;
         let isSignUpMode = false;
+        let activeHomeTab = 'chats';
 
         // DOM Elements
         const authScreen = document.getElementById('auth-screen');
@@ -323,6 +389,17 @@
         const googleSignInBtn = document.getElementById('google-signin-btn');
         const logoutBtn = document.getElementById('logout-btn');
 
+        const homeHeaderTitle = document.getElementById('home-header-title');
+        const homeSearchWrapper = document.getElementById('home-search-wrapper');
+        const tabViewChats = document.getElementById('tab-view-chats');
+        const tabViewContacts = document.getElementById('tab-view-contacts');
+        const tabViewProfile = document.getElementById('tab-view-profile');
+        const navChatsBtn = document.getElementById('nav-chats-btn');
+        const navContactsBtn = document.getElementById('nav-contacts-btn');
+        const navProfileBtn = document.getElementById('nav-profile-btn');
+
+        const chatsListEl = document.getElementById('chats-list');
+        const chatsCountBadge = document.getElementById('chats-count-badge');
         const usersListEl = document.getElementById('users-list');
         const usersCountBadge = document.getElementById('users-count-badge');
         const searchUsersInput = document.getElementById('search-users-input');
@@ -337,38 +414,43 @@
         const messageForm = document.getElementById('message-form');
         const messageInput = document.getElementById('message-input');
 
-        // Custom Toast Notification Helper
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                info: 'bg-slate-900/95 border-indigo-500/40 text-slate-200'
-            };
-            toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs sm:text-sm transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
+        // Viber-style Bottom Navigation Tab Switcher
+        function switchHomeTab(tabName) {
+            activeHomeTab = tabName;
+            tabViewChats.classList.add('hidden');
+            tabViewContacts.classList.add('hidden');
+            tabViewProfile.classList.add('hidden');
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
+            const inactiveClass = "flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition-all";
+            const activeClass = "flex flex-col items-center justify-center py-1.5 rounded-2xl text-violet-400 bg-violet-500/15 transition-all";
+
+            navChatsBtn.className = inactiveClass;
+            navContactsBtn.className = inactiveClass;
+            navProfileBtn.className = inactiveClass;
+
+            if (tabName === 'chats') {
+                homeHeaderTitle.textContent = 'Chats';
+                homeSearchWrapper.classList.remove('hidden');
+                tabViewChats.classList.remove('hidden');
+                navChatsBtn.className = activeClass;
+            } else if (tabName === 'contacts') {
+                homeHeaderTitle.textContent = 'Contacts';
+                homeSearchWrapper.classList.remove('hidden');
+                tabViewContacts.classList.remove('hidden');
+                navContactsBtn.className = activeClass;
+            } else if (tabName === 'profile') {
+                homeHeaderTitle.textContent = 'Profile & Settings';
+                homeSearchWrapper.classList.add('hidden');
+                tabViewProfile.classList.remove('hidden');
+                navProfileBtn.className = activeClass;
+            }
         }
 
-        // Generate Avatar URL fallback from user name
-        function getAvatarUrl(user) {
-            if (user.photoURL) return user.photoURL;
-            const initial = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
-            return `https://placehold.co/80x80/4f46e5/ffffff?text=${encodeURIComponent(initial)}`;
-        }
+        navChatsBtn.addEventListener('click', () => switchHomeTab('chats'));
+        navContactsBtn.addEventListener('click', () => switchHomeTab('contacts'));
+        navProfileBtn.addEventListener('click', () => switchHomeTab('profile'));
 
-        // Deterministic 1-on-1 Room ID for two users (sorted UIDs)
-        function getChatRoomId(uid1, uid2) {
-            return [uid1, uid2].sort().join('_');
-        }
-
-        // Toggle Login vs Sign Up Form
+        // Auth Mode Switcher (Login vs Sign Up)
         tabLogin.addEventListener('click', () => {
             isSignUpMode = false;
             tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
@@ -382,10 +464,40 @@
             tabSignup.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition-all";
             tabLogin.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all";
             nameFieldWrapper.classList.remove('hidden');
-            authSubmitBtn.textContent = "အကောင့်အသစ် ဖွင့်မည် (Sign Up)";
+            authSubmitBtn.textContent = "Sign Up အကောင့်ဖွင့်မည်";
         });
 
-        // Google Account Sign-In Handler
+        // Helper: Toast Notification Banner
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+                error: 'bg-rose-950/90 border-rose-500/40 text-rose-200',
+                info: 'bg-slate-900/95 border-indigo-500/40 text-slate-200'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs sm:text-sm transition-all duration-200 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-1');
+                setTimeout(() => toast.remove(), 220);
+            }, 3500);
+        }
+
+        // Helper: Avatar URL Fallback
+        function getAvatarUrl(user) {
+            if (user?.photoURL) return user.photoURL;
+            const initial = encodeURIComponent((user?.displayName || user?.email || 'U').charAt(0).toUpperCase());
+            return `https://placehold.co/80x80/6d28d9/ffffff?text=${initial}`;
+        }
+
+        // Helper: Deterministic 1-on-1 Room ID
+        function getChatRoomId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+
+        // Google Sign-In Handler
         googleSignInBtn.addEventListener('click', async () => {
             if (!isConfigured) {
                 showToast("Firebase Config အရင်ထည့်သွင်းပေးပါ။", "error");
@@ -458,9 +570,11 @@
                     await setDoc(userDocRef, { online: false, lastSeen: serverTimestamp() }, { merge: true });
                 }
                 if (unsubscribeUsers) unsubscribeUsers();
+                if (unsubscribeRecentChats) unsubscribeRecentChats();
                 if (unsubscribeMessages) unsubscribeMessages();
                 await signOut(auth);
                 selectedPartner = null;
+                recentChatsMap = {};
                 showToast("အကောင့်မှ ထွက်လိုက်ပါပြီ။", "info");
             } catch (error) {
                 console.error("Logout Error:", error);
@@ -475,17 +589,19 @@
                     currentUser = user;
                     await syncUserProfileToFirestore(user);
 
-                    // Update UI Header with logged-in user details
+                    // Update UI Header & Profile Tab with logged-in user details
                     document.getElementById('current-user-name').textContent = user.displayName || user.email?.split('@')[0] || 'User';
                     document.getElementById('current-user-email').textContent = user.email || '';
                     document.getElementById('current-user-avatar').src = getAvatarUrl(user);
 
-                    // Switch screens
+                    // Switch from Login Page to Viber-style Home Page
                     authScreen.classList.add('hidden');
                     chatDashboard.classList.remove('hidden');
+                    switchHomeTab('chats');
 
-                    // Listen for real-time user directory
+                    // Listen for real-time user directory & recent chats
                     subscribeToUsersDirectory();
+                    subscribeToRecentChats();
                 } else {
                     currentUser = null;
                     chatDashboard.classList.add('hidden');
@@ -494,7 +610,24 @@
             });
         }
 
-        // Subscribe to Firestore Users Collection (No complex queries per Rule 2)
+        // Subscribe to Recent Chats metadata for the logged-in user
+        function subscribeToRecentChats() {
+            if (!currentUser) return;
+            const recentCol = collection(db, 'artifacts', appId, 'public', 'data', `recent_${currentUser.uid}`);
+
+            unsubscribeRecentChats = onSnapshot(recentCol, (snapshot) => {
+                const map = {};
+                snapshot.forEach((docSnap) => {
+                    map[docSnap.id] = docSnap.data();
+                });
+                recentChatsMap = map;
+                renderChatsList();
+            }, (error) => {
+                console.error("Recent chats listener error:", error);
+            });
+        }
+
+        // Subscribe to Firestore Users Collection
         function subscribeToUsersDirectory() {
             if (!currentUser) return;
             const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
@@ -511,6 +644,7 @@
                 users.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
                 allUsers = users;
                 renderUsersList();
+                renderChatsList();
 
                 // Update selected partner status if open
                 if (selectedPartner) {
@@ -525,7 +659,74 @@
             });
         }
 
-        // Render Searchable Users List
+        // Render Viber-Style Chats List (Shows recent chats first, or all users to start chatting)
+        function renderChatsList() {
+            const queryText = searchUsersInput.value.trim().toLowerCase();
+            const filtered = allUsers.filter(u =>
+                (u.displayName || '').toLowerCase().includes(queryText) ||
+                (u.email || '').toLowerCase().includes(queryText)
+            );
+
+            // Sort by latest message timestamp if chatted, otherwise alphabetically
+            const sorted = [...filtered].sort((a, b) => {
+                const timeA = recentChatsMap[a.uid]?.updatedAt || 0;
+                const timeB = recentChatsMap[b.uid]?.updatedAt || 0;
+                if (timeB !== timeA) return timeB - timeA;
+                return (a.displayName || '').localeCompare(b.displayName || '');
+            });
+
+            const activeChatCount = Object.keys(recentChatsMap).length;
+            chatsCountBadge.textContent = activeChatCount;
+
+            if (sorted.length === 0) {
+                chatsListEl.innerHTML = `
+                    <div class="text-center py-12 px-4 text-slate-500 text-xs">
+                        <p class="font-medium text-slate-300">စကားပြောရန် အသုံးပြုသူ မတွေ့သေးပါ</p>
+                        <p class="mt-1">သူငယ်ချင်းတစ်ဦးကို အကောင့်ဖွင့်ခိုင်းပြီး စတင်စကားပြောပါ။</p>
+                    </div>
+                `;
+                return;
+            }
+
+            chatsListEl.innerHTML = '';
+            sorted.forEach((user) => {
+                const isSelected = selectedPartner && selectedPartner.uid === user.uid;
+                const recent = recentChatsMap[user.uid];
+                const lastMsgText = recent?.lastMessage
+                    ? escapeHtml(recent.lastMessage)
+                    : '<span class="text-violet-400/80">စကားစတင်ပြောဆိုရန် နှိပ်ပါ 👋</span>';
+                const timeLabel = recent?.updatedAt
+                    ? new Date(recent.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : (user.online ? 'Online' : '');
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full p-3 rounded-2xl flex items-center gap-3 text-left transition-all ${
+                    isSelected
+                        ? 'bg-violet-600/20 border border-violet-500/40'
+                        : 'hover:bg-slate-900/90 border border-transparent'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="relative shrink-0">
+                        <img src="${getAvatarUrl(user)}" alt="${escapeHtml(user.displayName)}" onerror="this.src='https://placehold.co/80x80/6d28d9/ffffff?text=U'" class="w-12 h-12 rounded-2xl object-cover border border-slate-700/80">
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${user.online ? 'bg-emerald-500' : 'bg-slate-500'} border-2 border-slate-950"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(user.displayName || 'User')}</p>
+                            <span class="text-[10px] shrink-0 ${user.online && !recent?.updatedAt ? 'text-emerald-400' : 'text-slate-400'}">${timeLabel}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 truncate mt-0.5">${lastMsgText}</p>
+                    </div>
+                `;
+
+                btn.addEventListener('click', () => openChatWithUser(user));
+                chatsListEl.appendChild(btn);
+            });
+        }
+
+        // Render Searchable Contacts Directory List
         function renderUsersList() {
             const queryText = searchUsersInput.value.trim().toLowerCase();
             const filtered = allUsers.filter(u =>
@@ -552,13 +753,13 @@
                 btn.type = 'button';
                 btn.className = `w-full p-3 rounded-2xl flex items-center gap-3 text-left transition-all ${
                     isSelected
-                        ? 'bg-indigo-600/20 border border-indigo-500/40'
+                        ? 'bg-violet-600/20 border border-violet-500/40'
                         : 'hover:bg-slate-900/90 border border-transparent'
                 }`;
 
                 btn.innerHTML = `
                     <div class="relative shrink-0">
-                        <img src="${getAvatarUrl(user)}" alt="${escapeHtml(user.displayName)}" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-slate-700/80">
+                        <img src="${getAvatarUrl(user)}" alt="${escapeHtml(user.displayName)}" onerror="this.src='https://placehold.co/80x80/6d28d9/ffffff?text=U'" class="w-11 h-11 rounded-2xl object-cover border border-slate-700/80">
                         <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${user.online ? 'bg-emerald-500' : 'bg-slate-500'} border-2 border-slate-950"></span>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -575,7 +776,10 @@
             });
         }
 
-        searchUsersInput.addEventListener('input', renderUsersList);
+        searchUsersInput.addEventListener('input', () => {
+            renderChatsList();
+            renderUsersList();
+        });
 
         // Update Active Chat Partner Header
         function updatePartnerHeader(partner) {
@@ -597,6 +801,7 @@
         // Open 1-on-1 Conversation with Selected Contact
         function openChatWithUser(partner) {
             selectedPartner = partner;
+            renderChatsList();
             renderUsersList();
             updatePartnerHeader(partner);
 
@@ -665,7 +870,7 @@
                     <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
                         <div class="max-w-[80%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm ${
                             isMine
-                                ? 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white rounded-br-sm'
+                                ? 'bg-gradient-to-tr from-violet-600 to-indigo-600 text-white rounded-br-sm'
                                 : 'bg-slate-800/90 border border-slate-700/60 text-slate-100 rounded-bl-sm'
                         }">
                             ${escapeHtml(msg.text)}
@@ -675,11 +880,10 @@
                 `;
             }).join('');
 
-            // Auto-scroll to latest message
             messagesFeed.scrollTop = messagesFeed.scrollHeight;
         }
 
-        // Send 1-on-1 Message
+        // Send 1-on-1 Message & Update Viber-style Recent Chats Preview for Both Users
         messageForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser || !selectedPartner) return;
@@ -688,6 +892,7 @@
             if (!text) return;
 
             messageInput.value = '';
+            const now = Date.now();
             const roomId = getChatRoomId(currentUser.uid, selectedPartner.uid);
             const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
 
@@ -697,9 +902,18 @@
                     senderId: currentUser.uid,
                     senderName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
                     receiverId: selectedPartner.uid,
-                    clientTime: Date.now(),
+                    clientTime: now,
                     createdAt: serverTimestamp()
                 });
+
+                // Update recent chat summary for sender and receiver
+                const myRecentRef = doc(db, 'artifacts', appId, 'public', 'data', `recent_${currentUser.uid}`, selectedPartner.uid);
+                const partnerRecentRef = doc(db, 'artifacts', appId, 'public', 'data', `recent_${selectedPartner.uid}`, currentUser.uid);
+
+                await Promise.all([
+                    setDoc(myRecentRef, { lastMessage: `သင်: ${text}`, updatedAt: now }, { merge: true }),
+                    setDoc(partnerRecentRef, { lastMessage: text, updatedAt: now }, { merge: true })
+                ]);
             } catch (error) {
                 console.error("Send message error:", error);
                 showToast("မက်ဆေ့ချ် ပို့မရပါ၊ ထပ်မံကြိုးစားပါ။", "error");
